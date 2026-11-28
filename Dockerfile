@@ -4,6 +4,6 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
-ENV PORT=7860
+ENV PORT=7860 PYTHONUNBUFFERED=1
 EXPOSE 7860
-CMD ["gunicorn","-w","1","--threads","2","-b","0.0.0.0:7860","--timeout","900","app:app"]
+CMD ["gunicorn","-w","1","--threads","4","-b","0.0.0.0:7860","--timeout","600","app:app"]
