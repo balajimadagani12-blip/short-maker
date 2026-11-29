@@ -142,7 +142,107 @@ def write_subtitles(words, srt_path, vtt_path):
     vtt_path.write_text("\n".join(vtt), encoding="utf-8")
 
 
-def worker(job_id, src, clip_length, captions_enabled):
+CAPTION_STYLES = {"mrbeast", "neon", "karaoke", "minimal", "pop", "cinematic", "hormozi", "typewriter", "3d", "podcast"}
+SAFE_FONTS = {"Arial", "DejaVu Sans", "Liberation Sans", "DejaVu Serif", "DejaVu Sans Mono"}
+SAFE_ANIMATIONS = {"pop", "fade", "bounce", "none", "typewriter"}
+
+
+def safe_hex(value, fallback):
+    value = str(value or "")
+    if len(value) == 7 and value.startswith("#"):
+        try:
+            int(value[1:], 16)
+            return value.upper()
+        except ValueError:
+            pass
+    return fallback
+
+
+def ass_color(hex_color):
+    value = hex_color.lstrip("#")
+    red, green, blue = value[0:2], value[2:4], value[4:6]
+    return f"&H{blue}{green}{red}&"
+
+
+def ass_escape(value):
+    return str(value).replace("\\", "\\\\").replace("{", "\\{").replace("}", "\\}").replace("\n", " ").strip()
+
+
+def write_ass(words, ass_path, options):
+    style = options["style"]
+    text_color = ass_color(options["text_color"])
+    highlight_color = ass_color(options["highlight_color"])
+    outline_color = ass_color(options["outline_color"])
+    font = options["font"]
+    size = options["size"]
+    bold = 0 if style in {"minimal", "cinematic", "typewriter"} else -1
+    outline = 1.2 if style == "minimal" else (4 if style in {"mrbeast", "hormozi", "3d"} else 2.5)
+    shadow = 0 if style == "minimal" else 1.5
+    if style == "cinematic":
+        font = "DejaVu Serif"
+    if style == "typewriter":
+        font = "DejaVu Sans Mono"
+    header = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: 720
+PlayResY: 1280
+ScaledBorderAndShadow: yes
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,{font},{size},{text_color},{highlight_color},{outline_color},&H90000000&,{bold},0,0,0,100,100,0,0,1,{outline},{shadow},2,45,45,175,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    lines = [header]
+    for index, item in enumerate(words):
+        word = ass_escape(item.get("word", ""))
+        if not word:
+            continue
+        start = max(0.0, float(item.get("start", 0)))
+        end = max(start + 0.12, float(item.get("end", start + 0.2)))
+        # A short word-by-word highlight gives the viewer a clear reading cue.
+        color = highlight_color if style in {"mrbeast", "karaoke", "hormozi", "podcast", "pop", "3d"} or index % 3 == 1 else text_color
+        tags = [f"\\c{color}"]
+        animation = options["animation"]
+        if animation == "fade":
+            tags.append("\\fad(100,70)")
+        elif animation == "pop":
+            tags.append("\\fscx75\\fscy75\\t(0,100,\\fscx110\\fscy110)\\t(100,170,\\fscx100\\fscy100)")
+        elif animation == "bounce":
+            tags.append("\\fscx90\\fscy90\\t(0,120,\\fscx108\\fscy108)\\t(120,220,\\fscx100\\fscy100)")
+        elif animation == "typewriter":
+            tags.append("\\fad(30,0)")
+        if style == "neon":
+            tags.append("\\blur1.2")
+        elif style == "3d":
+            tags.append("\\bord4\\shad3")
+        elif style == "cinematic":
+            tags.append("\\fsp1.5")
+        text = "{" + "".join(tags) + "}" + word
+        lines.append(f"Dialogue: 0,{timestamp(start, '.')[:-1]},{timestamp(end, '.')[:-1]},Default,,0,0,0,,{text}\n")
+    ass_path.write_text("".join(lines), encoding="utf-8")
+
+
+def burn_ass(video_path, ass_path):
+    rendered = video_path.with_name(video_path.stem + "_captioned.mp4")
+    # FFmpeg filter option escaping for the generated local ASS path.
+    subtitle_path = str(ass_path.resolve()).replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
+    result = subprocess.run([
+        "ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-threads", "1",
+        "-i", str(video_path), "-vf", f"subtitles='{subtitle_path}'",
+        "-c:v", "libx264", "-preset", "ultrafast", "-crf", "28", "-threads", "1",
+        "-c:a", "copy", "-movflags", "+faststart", str(rendered)
+    ], capture_output=True, text=True, timeout=300)
+    if result.returncode:
+        rendered.unlink(missing_ok=True)
+        raise RuntimeError("Caption rendering failed: " + result.stderr[-260:])
+    rendered.replace(video_path)
+
+
+def worker(job_id, src, clip_length, captions_enabled, caption_options):
     try:
         status(
             job_id,
@@ -237,12 +337,22 @@ def worker(job_id, src, clip_length, captions_enabled):
                         vtt_path = OUTPUTS / f"{job_id}_short_{i}.vtt"
 
                         write_subtitles(words, srt_path, vtt_path)
+                        ass_path = OUTPUTS / f"{job_id}_short_{i}.ass"
+                        write_ass(words, ass_path, caption_options)
+                        status(
+                            job_id,
+                            progress=82,
+                            message=f"Burning {caption_options['style']} captions into clip {i}..."
+                        )
+                        burn_ass(output, ass_path)
+                        ass_path.unlink(missing_ok=True)
 
                         clip.update({
                             "srt_url": f"/outputs/{srt_path.name}",
                             "vtt_url": f"/captions/{vtt_path.name}",
                             "caption_language": language,
-                            "captions_available": True
+                            "captions_available": True,
+                            "captions_burned": True
                         })
 
                     except Exception as error:
@@ -335,6 +445,28 @@ def create():
         clip_length = 30
 
     captions_enabled = request.form.get("captions") == "on"
+    style = request.form.get("caption_style", "mrbeast")
+    if style not in CAPTION_STYLES:
+        style = "mrbeast"
+    font = request.form.get("caption_font", "Arial")
+    if font not in SAFE_FONTS:
+        font = "Arial"
+    animation = request.form.get("caption_animation", "pop")
+    if animation not in SAFE_ANIMATIONS:
+        animation = "pop"
+    try:
+        font_size = max(30, min(78, int(request.form.get("caption_size", "52"))))
+    except ValueError:
+        font_size = 52
+    caption_options = {
+        "style": style,
+        "font": font,
+        "size": font_size,
+        "text_color": safe_hex(request.form.get("caption_text_color"), "#FFFFFF"),
+        "highlight_color": safe_hex(request.form.get("caption_highlight_color"), "#FFE600"),
+        "outline_color": safe_hex(request.form.get("caption_outline_color"), "#111111"),
+        "animation": animation
+    }
 
     with lock:
         jobs[job_id] = {
@@ -345,7 +477,7 @@ def create():
 
     threading.Thread(
         target=worker,
-        args=(job_id, source, clip_length, captions_enabled),
+        args=(job_id, source, clip_length, captions_enabled, caption_options),
         daemon=True
     ).start()
 

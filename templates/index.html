@@ -1,9 +1,51 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ShortsAI Studio</title><link rel="stylesheet"href="/static/style.css"></head><body><main><header><b>S</b><div><strong>Short
-<div class="caption-option">
-  <label>
-    <input type="checkbox" id="captions" checked>
-    Generate automatic word-by-word captions
-  </label>
-  <small>Creates optional SRT and VTT subtitles.</small>
-</div>
-sAI Studio</strong><small>Fast, lightweight cloud clipping</small></div></header><h1>Your next Short<br><em>starts here.</em></h1><p>Upload a video you own or are authorized to edit. YouTube links provide metadata only.</p><section><nav><button class="active" data-tab="link">YouTube link</button><button data-tab="upload">Upload video</button></nav><div id="link"><label>YouTube URL</label><div class="row"><input id="url" placeholder="https://youtube.com/watch?v=..."><button id="check">Check link</button></div><p id="info">A link cannot be used as a video file; upload the authorized original.</p></div><div id="upload" hidden><label>Video file · max 250 MB</label><label class="drop" for="file">＋ Choose video <small id="fname">MP4, MOV, MKV, WEBM or M4V</small></label><input id="file" type="file" accept="video/*" hidden></div><div class="row settings"><div><label>Clip length</label><select id="len"><option>15</option><option selected>30</option><option>45</option><option>60</option></select></div><div><label>Output</label><p class="format">9:16 · 720 × 1280 · MP4</p></div></div><button id="go" class="go">Generate my Shorts →</button><p id="status"></p><div class="bar"><i id="progress"></i></div><div id="results"></div></section><footer>Free-tier optimized · Render</footer></main><script src="/static/app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0c10"><title>Balaji's ShortsAI Studio</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header><b class="brand-mark">B</b><div><strong>Balaji's ShortsAI Studio</strong><small>AI-powered Shorts creator</small></div></header>
+  <h1>Your next Short<br><em>starts here.</em></h1>
+  <p>Upload a video you own or are authorized to edit. YouTube links provide metadata only.</p>
+  <section>
+    <nav><button class="active" data-tab="link">YouTube link</button><button data-tab="upload">Upload video</button></nav>
+    <div id="link"><label for="url">YouTube URL</label><div class="row"><input id="url" placeholder="https://youtube.com/watch?v=..."><button id="check">Check link</button></div><p id="info">A link cannot be used as a video file; upload the authorized original.</p></div>
+    <div id="upload" hidden><label>Video file · max 250 MB</label><label class="drop" for="file">＋ Choose video <small id="fname">MP4, MOV, MKV, WEBM or M4V</small></label><input id="file" type="file" accept="video/*" hidden></div>
+    <div class="row settings"><div><label for="len">Clip length</label><select id="len"><option>15</option><option selected>30</option><option>45</option><option>60</option></select></div><div><label>Output</label><p class="format">9:16 · 720 × 1280 · MP4</p></div></div>
+
+    <div class="caption-panel">
+      <div class="panel-heading"><div><h2>Caption studio</h2><p>Choose a look, then customize it.</p></div><label class="switch-label"><input type="checkbox" id="captions" checked> Burn captions into video</label></div>
+      <label>10 caption templates</label>
+      <div class="template-grid" id="templateGrid">
+        <button class="template active" data-style="mrbeast"><span class="sample mrbeast">THIS IS BIG!</span><b>MrBeast</b></button>
+        <button class="template" data-style="neon"><span class="sample neon">NEON GLOW</span><b>Neon</b></button>
+        <button class="template" data-style="karaoke"><span class="sample karaoke">WATCH THIS</span><b>Karaoke</b></button>
+        <button class="template" data-style="minimal"><span class="sample minimal">clean words</span><b>Minimal</b></button>
+        <button class="template" data-style="pop"><span class="sample pop">POP!</span><b>Pop</b></button>
+        <button class="template" data-style="cinematic"><span class="sample cinematic">CINEMATIC</span><b>Cinematic</b></button>
+        <button class="template" data-style="hormozi"><span class="sample hormozi">NO EXCUSES</span><b>Hormozi</b></button>
+        <button class="template" data-style="typewriter"><span class="sample typewriter">Type it...</span><b>Typewriter</b></button>
+        <button class="template" data-style="3d"><span class="sample three-d">3D TEXT</span><b>3D Text</b></button>
+        <button class="template" data-style="podcast"><span class="sample podcast">PODCAST</span><b>Podcast</b></button>
+      </div>
+      <div class="custom-grid">
+        <div><label for="font">Font</label><select id="font"><option>Arial</option><option>DejaVu Sans</option><option>Liberation Sans</option><option>DejaVu Serif</option><option>DejaVu Sans Mono</option></select></div>
+        <div><label for="fontSize">Font size</label><select id="fontSize"><option value="42">Small</option><option value="52" selected>Medium</option><option value="62">Large</option><option value="72">Extra large</option></select></div>
+        <div><label for="textColor">Text colour</label><input type="color" id="textColor" value="#ffffff"></div>
+        <div><label for="highlightColor">Highlight colour</label><input type="color" id="highlightColor" value="#ffe600"></div>
+        <div><label for="outlineColor">Outline colour</label><input type="color" id="outlineColor" value="#111111"></div>
+        <div><label for="animation">Animation</label><select id="animation"><option value="pop">Pop in</option><option value="fade">Fade</option><option value="bounce">Bounce</option><option value="none">None</option><option value="typewriter">Typewriter</option></select></div>
+      </div>
+      <div class="preview-wrap"><span class="preview-label">STYLE PREVIEW</span><div id="captionPreview" class="caption-preview"><span>DISCIPLINE</span> <strong>BEATS</strong><span> MOTIVATION</span></div></div>
+      <p class="hint">Captions are generated from speech using Groq Whisper and permanently burned into the MP4. Set GROQ_API_KEY in Render to enable transcription.</p>
+    </div>
+    <button id="go" class="go">Generate my Shorts →</button>
+    <p id="status" aria-live="polite"></p><div class="bar"><i id="progress"></i></div><div id="results"></div>
+  </section>
+  <footer>Balaji's ShortsAI Studio · Free-tier optimized for Render</footer>
+</main>
+<script src="/static/app.js"></script>
+</body></html>
