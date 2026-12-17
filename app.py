@@ -518,13 +518,13 @@ def health():
     return jsonify(status="ok")
 
 
+from agent import agent as youtube_agent
+app.register_blueprint(youtube_agent)
+
+
 if __name__ == "__main__":
     app.run(
         host="0.0.0.0",
         port=int(os.environ.get("PORT", 5000))
     )
 
-
-
-from agent import agent as youtube_agent
-app.register_blueprint(youtube_agent)
