@@ -518,6 +518,11 @@ def health():
     return jsonify(status="ok")
 
 
+# YouTube AI Agent routes (draft generation and approval-gated publishing)
+from youtube_agent import agent as youtube_agent
+app.secret_key = os.getenv("FLASK_SECRET_KEY", "change-this-secret-in-render")
+app.register_blueprint(youtube_agent)
+
 if __name__ == "__main__":
     app.run(
         host="0.0.0.0",
