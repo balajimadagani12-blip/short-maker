@@ -519,8 +519,10 @@ def health():
 
 
 # YouTube AI Agent routes (draft generation and approval-gated publishing)
+from agent import agent as content_agent
 from youtube_agent import agent as youtube_agent
 app.secret_key = os.getenv("FLASK_SECRET_KEY", "change-this-secret-in-render")
+app.register_blueprint(content_agent)
 app.register_blueprint(youtube_agent)
 
 if __name__ == "__main__":
