@@ -11,7 +11,7 @@ DURATIONS = {60, 90, 120, 300, 600, 900}
 STYLES = {"cinematic_3d", "stickman", "documentary", "explainer"}
 SYSTEM = """You are a professional YouTube documentary producer. Return ONLY valid JSON with keys: topic, angle, hook, narration, scenes, titles, description, tags, thumbnail_text, thumbnail_prompt. Each scene: number, start_seconds, duration_seconds, visual_prompt, voiceover, sound_design. Accurate, original, no fabricated quotes or facts. Each scene describes visible action, camera, setting and lighting. Scene voiceovers combine into the narration. Shorts need a strong opening hook and satisfying ending. Visual prompts must be independently usable, no subtitles or text in frame."""
 def clean(value, limit=12000):
-    return re.sub(r"\\s+", " ", str(value or "")).strip()[:limit]
+    return re.sub(r"\s+", " ", str(value or "")).strip()[:limit]
 @agent.post("/api/agent/generate")
 def generate():
     key = os.getenv("GROQ_API_KEY")
