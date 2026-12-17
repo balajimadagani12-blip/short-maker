@@ -2,3 +2,7 @@
 
 textarea{width:100%;background:#0d0f14;color:#f5f6fa;border:1px solid #3b3e4a;border-radius:9px;padding:13px;resize:vertical;font:inherit;line-height:1.5}
 .agent-head{padding:16px 0 8px}.agent-head h2{font-size:27px;margin:8px 0}.agent-kicker{font-size:11px;letter-spacing:2px;color:#c8ff59;font-weight:bold}.agent-options{margin:16px 0}.agent-package{border-top:1px solid #343846;margin-top:20px;padding-top:15px}.agent-package h2{font-size:23px}.agent-package h3{margin-top:25px}.agent-actions{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}.scene-card{border:1px solid #343846;background:#12141b;border-radius:10px;padding:12px;margin:10px 0}.scene-card h4{margin:0 0 8px}.scene-card p{font-size:13px;overflow-wrap:anywhere}.agent-audio{display:block;width:100%;margin:12px 0}.approval-note{color:#c8ff59;border:1px solid #566b2e;padding:12px;border-radius:9px}
+
+
+.agent-section{margin:20px 0;padding:20px;border:1px solid #343846;border-radius:14px;background:#12141b}.agent-section h2{margin-top:0}.agent-section>input,.agent-section>select{width:100%;margin-bottom:10px}.agent-connect{display:inline-block;padding:12px 16px;background:#2a2d38;border-radius:9px;margin:8px 0 18px}.approve-check{display:flex;gap:10px;align-items:flex-start;line-height:1.5}.approve-check input{accent-color:#c8ff59;margin-top:3px}.agent-section article{border:1px solid #343846;border-radius:10px;padding:14px;margin:12px 0}.agent-section article p{white-space:pre-wrap}.agent-section button:disabled{opacity:.45;cursor:not-allowed}
+
