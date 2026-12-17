@@ -64,3 +64,39 @@ async function poll(job){
     if(data.status==="error"){clearInterval(timer);$("go").disabled=false;}
   }catch(error){clearInterval(timer);$("status").textContent=error.message;$("go").disabled=false;}
 }
+
+
+// Balaji YouTube AI Agent
+document.querySelectorAll("nav button").forEach(button => button.addEventListener("click", () => {
+  const tab=button.dataset.tab, isAgent=tab==="agent";
+  $("agent").hidden=!isAgent; $("link").hidden=tab!=="link"; $("upload").hidden=tab!=="upload";
+  const go=$("go"); if(go)go.hidden=isAgent;
+  document.querySelectorAll(".settings,.caption-panel").forEach(el=>el.hidden=isAgent);
+}));
+$("agentGenerate").addEventListener("click", async () => {
+  const topic=$("agentTopic").value.trim(), btn=$("agentGenerate");
+  if(topic.length<3){$("agentStatus").textContent="Enter a topic first.";return;}
+  btn.disabled=true; $("agentStatus").textContent="Writing your video package..."; $("agentResults").replaceChildren();
+  try{
+    const response=await fetch("/api/agent/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topic,duration:Number($("agentDuration").value),style:$("agentStyle").value})});
+    const data=await response.json(); if(!response.ok)throw new Error(data.error||"Generation failed.");
+    renderAgentPackage(data); $("agentStatus").textContent="Draft created. Review it before production or publishing.";
+  }catch(e){$("agentStatus").textContent=e.message;}finally{btn.disabled=false;}
+});
+function agentText(parent,tag,value){const el=document.createElement(tag);el.textContent=value||"";parent.append(el);return el;}
+function renderAgentPackage(data){
+ const root=$("agentResults"),card=document.createElement("article");card.className="agent-package";root.replaceChildren();
+ agentText(card,"h2",data.topic);agentText(card,"p",data.angle);
+ const actions=document.createElement("div");actions.className="agent-actions";
+ const voiceBtn=document.createElement("button");voiceBtn.textContent="Generate narration audio";
+ const jsonBtn=document.createElement("button");jsonBtn.textContent="Download package JSON";
+ jsonBtn.onclick=()=>downloadAgent(JSON.stringify(data,null,2),"balaji-video-package.json","application/json");
+ voiceBtn.onclick=async()=>{voiceBtn.disabled=true;voiceBtn.textContent="Generating audio...";try{const r=await fetch("/api/agent/voice",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:data.narration,voice:$("agentVoice").value})});const v=await r.json();if(!r.ok)throw new Error(v.error);const audio=document.createElement("audio");audio.controls=true;audio.src=v.audio_url;audio.className="agent-audio";card.insertBefore(audio,sceneTitle);voiceBtn.textContent="Narration ready";}catch(e){voiceBtn.textContent=e.message;}finally{voiceBtn.disabled=false;}};
+ actions.append(voiceBtn,jsonBtn);card.append(actions);
+ const sceneTitle=agentText(card,"h3","Scene-by-scene video prompts");
+ (data.scenes||[]).forEach(scene=>{const block=document.createElement("div");block.className="scene-card";agentText(block,"h4","Scene "+scene.number+" · "+scene.start_seconds+"s · "+scene.duration_seconds+"s");agentText(block,"p","VISUAL PROMPT: "+scene.visual_prompt);agentText(block,"p","VOICEOVER: "+scene.voiceover);if(scene.sound_design)agentText(block,"p","SOUND: "+scene.sound_design);card.append(block);});
+ agentText(card,"h3","Full narration");const narration=document.createElement("textarea");narration.rows=8;narration.readOnly=true;narration.value=data.narration;card.append(narration);
+ agentText(card,"h3","YouTube publishing package");agentText(card,"p","TITLE OPTIONS: "+(data.titles||[]).join(" | "));agentText(card,"p","DESCRIPTION: "+data.description);agentText(card,"p","TAGS: "+(data.tags||[]).join(", "));agentText(card,"p","THUMBNAIL TEXT: "+data.thumbnail_text);agentText(card,"p","THUMBNAIL PROMPT: "+data.thumbnail_prompt);
+ const note=agentText(card,"p","DRAFT ONLY — nothing is uploaded or published automatically.");note.className="approval-note";root.append(card);
+}
+function downloadAgent(content,name,type){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
