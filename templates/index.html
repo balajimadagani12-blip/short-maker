@@ -11,7 +11,17 @@
   <h1>Your next Short<br><em>starts here.</em></h1>
   <p>Upload a video you own or are authorized to edit. YouTube links provide metadata only.</p>
   <section>
-    <nav><button class="active" data-tab="link">YouTube link</button><button data-tab="upload">Upload video</button></nav>
+    <nav><button class="active" data-tab="link">YouTube link</button><button data-tab="upload">Upload video</button><button data-tab="agent">AI Agent</button></nav>
+    <div id="agent" hidden>
+      <div class="agent-head"><span class="agent-kicker">BALAJI'S AI PRODUCER</span><h2>Turn one idea into a video package.</h2><p>Generate an original script, scene prompts, titles, description and thumbnail brief. Nothing is published automatically.</p></div>
+      <label for="agentTopic">Video topic</label><textarea id="agentTopic" rows="3" placeholder="Example: How one man outsmarted an entire army"></textarea>
+      <div class="custom-grid agent-options">
+        <div><label for="agentDuration">Duration</label><select id="agentDuration"><option value="60">60 seconds</option><option value="90">90 seconds</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="600">10 minutes</option><option value="900">15 minutes</option></select></div>
+        <div><label for="agentStyle">Visual style</label><select id="agentStyle"><option value="cinematic_3d">Cinematic realistic 3D</option><option value="stickman">2D stickman</option><option value="documentary">Realistic documentary</option><option value="explainer">Animated explainer</option></select></div>
+        <div><label for="agentVoice">Narration voice</label><select id="agentVoice"><option value="en-US-ChristopherNeural">Deep male (US)</option><option value="en-US-GuyNeural">Male (US)</option><option value="en-US-EricNeural">Male (US, warm)</option><option value="en-IN-PrabhatNeural">Male (India)</option></select></div>
+      </div>
+      <button id="agentGenerate" class="go">Generate complete video package →</button><p id="agentStatus" aria-live="polite"></p><div id="agentResults"></div>
+    </div>
     <div id="link"><label for="url">YouTube URL</label><div class="row"><input id="url" placeholder="https://youtube.com/watch?v=..."><button id="check">Check link</button></div><p id="info">A link cannot be used as a video file; upload the authorized original.</p></div>
     <div id="upload" hidden><label>Video file · max 250 MB</label><label class="drop" for="file">＋ Choose video <small id="fname">MP4, MOV, MKV, WEBM or M4V</small></label><input id="file" type="file" accept="video/*" hidden></div>
     <div class="row settings"><div><label for="len">Clip length</label><select id="len"><option>15</option><option selected>30</option><option>45</option><option>60</option></select></div><div><label>Output</label><p class="format">9:16 · 720 × 1280 · MP4</p></div></div>
