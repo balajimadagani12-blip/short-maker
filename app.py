@@ -518,7 +518,11 @@ def health():
     return jsonify(status="ok")
 
 
-from agent import agent as youtube_agent
+# Existing ShortsAI content-generation agent and separate YouTube publishing agent.
+from agent import agent as content_agent
+from youtube_agent import agent as youtube_agent
+app.secret_key = os.getenv("FLASK_SECRET_KEY", "change-this-secret-in-render")
+app.register_blueprint(content_agent)
 app.register_blueprint(youtube_agent)
 
 
