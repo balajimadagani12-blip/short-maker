@@ -91,7 +91,7 @@ def make_frames(scenes, folder, duration):
             if si%3==1: _stickman(d,385,645,t+2.2,ink,.72,True)
             label=str(scene.get("action","")).strip()
             if label:
-                d.rounded_rectangle((22,70,458,132),18,fill=(255,255,255,205),outline=(120,130,145),width=2)
+                d.rounded_rectangle((22,70,458,132),18,fill=(255,255,255),outline=(120,130,145),width=2)
                 d.text((38,88),label[:43],font=_font(20,True),fill=(28,35,47))
             im.save(folder/f"frame_{frame:06d}.jpg",quality=82,optimize=True)
             frame+=1
