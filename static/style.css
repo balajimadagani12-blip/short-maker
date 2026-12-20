@@ -6,3 +6,5 @@ textarea{width:100%;background:#0d0f14;color:#f5f6fa;border:1px solid #3b3e4a;bo
 
 .agent-section{margin:20px 0;padding:20px;border:1px solid #343846;border-radius:14px;background:#12141b}.agent-section h2{margin-top:0}.agent-section>input,.agent-section>select{width:100%;margin-bottom:10px}.agent-connect{display:inline-block;padding:12px 16px;background:#2a2d38;border-radius:9px;margin:8px 0 18px}.approve-check{display:flex;gap:10px;align-items:flex-start;line-height:1.5}.approve-check input{accent-color:#c8ff59;margin-top:3px}.agent-section article{border:1px solid #343846;border-radius:10px;padding:14px;margin:12px 0}.agent-section article p{white-space:pre-wrap}.agent-section button:disabled{opacity:.45;cursor:not-allowed}
 
+
+.nav-link{display:inline-flex;align-items:center;justify-content:center;padding:12px;background:#252a32;border:1px solid #c8ff59;border-radius:9px;color:#c8ff59;text-decoration:none;font-weight:bold;font-size:13px}.nav-link:hover{background:#303a29}
