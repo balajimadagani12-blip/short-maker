@@ -148,10 +148,19 @@ def _stickman_worker(job_id, payload):
         topic=payload["topic"]; duration=payload["duration"]; key=os.getenv("GROQ_API_KEY")
         count=(duration+9)//10
         prompt=f"""Create an original, accurate YouTube Short script. Topic: {topic}. Exact duration: {duration} seconds. Output JSON only with keys hook, story, explanation, ending, narration, scenes. narration is the complete spoken script and must begin with hook, then story, explanation and ending. scenes must contain exactly {count} sequential scenes, each with number, action (short visible action label), visual_prompt (simple 2D stickman animation scene with setting, props, clear physical action; no text or subtitles in image), voiceover (segment of narration), start_seconds and duration_seconds. The hook must create curiosity in first 2 seconds. Story should make sense to a viewer who knows nothing. Explanation must clearly explain how/why. Use concise natural language, factual claims only when well-established, no fabricated quotes. Target about {int(duration*2.25)} spoken words."""
+        request_body={"model":MODEL,"response_format":{"type":"json_object"},
+          "messages":[{"role":"system","content":"You are an expert short-form storyteller and educational scriptwriter. Return valid JSON only."},{"role":"user","content":prompt}]}
+        # GPT-OSS is a reasoning model; avoid model-specific sampling validation errors.
+        if MODEL.startswith("openai/gpt-oss"):
+            request_body["reasoning_effort"]="low"
+        else:
+            request_body["temperature"]=0.65
         r=requests.post(GROQ_URL,headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"},
-          json={"model":MODEL,"temperature":0.65,"response_format":{"type":"json_object"},
-          "messages":[{"role":"system","content":"You are an expert short-form storyteller and educational scriptwriter. Return valid JSON only."},{"role":"user","content":prompt}]},timeout=(15,120))
-        r.raise_for_status()
+          json=request_body,timeout=(15,120))
+        if not r.ok:
+            try: detail=r.json().get("error",{}).get("message",r.text)
+            except Exception: detail=r.text
+            raise RuntimeError("Groq rejected the script request (HTTP "+str(r.status_code)+"): "+str(detail)[:260])
         script=json.loads(r.json()["choices"][0]["message"]["content"])
         scenes=script.get("scenes",[])
         if not script.get("narration") or len(scenes)<1: raise ValueError("The AI returned an incomplete script. Try again.")
