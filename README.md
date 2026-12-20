@@ -37,3 +37,18 @@ The AI Agent is a script and production-planning assistant. It does **not** gene
 ## Local run
 
 Install FFmpeg, install `requirements.txt`, set `GROQ_API_KEY`, then run `python app.py`.
+
+
+## Stickman Shorts Maker
+
+Open `/stickman` to create original 30–120 second vertical stickman Shorts from a topic. The workflow generates a hook, story, explanation and ending with Groq, creates a voiceover with Edge TTS, draws lightweight animated stickman scenes with Pillow, renders a 9:16 MP4 with FFmpeg, and optionally transcribes/burns word-level styled captions with Groq Whisper.
+
+Caption presets: MrBeast, Neon, Karaoke, Minimal, Pop, Cinematic, Hormozi, Typewriter, 3D and Podcast. Custom text/highlight/outline colours and Pop/Fade/Bounce/Typewriter/None animations are supported.
+
+### Stickman maker setup
+
+- Set `GROQ_API_KEY` in Render Environment (used for script generation and Whisper word timestamps).
+- No paid image/video-generation API is required. Stickman scenes are procedural 2D drawings, not photorealistic AI video.
+- Edge TTS is a free online speech client; availability and terms can change.
+- Render Free has limited CPU/RAM and ephemeral storage. A 2-minute render may take several minutes or fail under load. Download finished MP4s promptly.
+- Publishing is not automatic. Review the script and factual claims before uploading.
